@@ -9,7 +9,7 @@ import {
   RIDER_START,
   SIM_FARE,
 } from "../lib/constants";
-import { onDisconnect, ref, remove, set, update } from "firebase/database";
+import { onDisconnect, ref, set, update } from "firebase/database";
 import { db } from "../lib/firebase";
 import { assertTransition } from "../store/statemachine";
 
@@ -23,6 +23,11 @@ export function useRideActions() {
       ride: ActiveRide,
       finalStatus: "completed" | "cancelled" | "rejected",
     ) => {
+      await update(ref(db, FIREBASE_PATHS.ACTIVE_RIDE), {
+        status: finalStatus,
+        updatedAt: Date.now(),
+      });
+
       try {
         await saveRideHistory({
           rideId: ride.rideId,
@@ -34,11 +39,9 @@ export function useRideActions() {
           fare: finalStatus === "completed" ? ride.fare : 0,
           requestedAt: new Date(ride.requestedAt).toISOString(),
           completedAt: new Date().toISOString(),
-        });
+        }).unwrap();
       } catch (error) {
         console.error("[saveAndClear] MockAPI save failed:", error);
-      } finally {
-        await remove(ref(db, FIREBASE_PATHS.ACTIVE_RIDE));
       }
     },
     [saveRideHistory],
@@ -68,7 +71,8 @@ export function useRideActions() {
           driverLng: null,
           fare: SIM_FARE,
         };
-        await set(ref(db, FIREBASE_PATHS.ACTIVE_RIDE), ride);
+        const rideRef = ref(db, FIREBASE_PATHS.ACTIVE_RIDE);
+        await set(rideRef, ride);
         return { success: true };
       } catch (err) {
         return { success: false, error: (err as Error).message };
@@ -82,7 +86,7 @@ export function useRideActions() {
       if (!activeRide) throw new Error("No active ride to cancel.");
       assertTransition(activeRide.status, "cancelled");
       await saveAndClear(activeRide, "cancelled");
-      return { sucess: true };
+      return { success: true };
     } catch (err) {
       return { success: false, error: (err as Error).message };
     }
@@ -120,7 +124,7 @@ export function useRideActions() {
         lng: DRIVER_START[1],
         lastSeen: Date.now(),
       });
-      return { sucess: true };
+      return { success: true };
     } catch (err) {
       return { success: false, error: (err as Error).message };
     }

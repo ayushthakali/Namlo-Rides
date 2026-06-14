@@ -1,13 +1,20 @@
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import { useAppDispatch } from "../store";
 import { off, onValue, ref, remove } from "firebase/database";
 import { db } from "../lib/firebase";
-import { FIREBASE_PATHS, STALE_RIDE_TIMEOUT_MS } from "../lib/constants";
+import {
+  FIREBASE_PATHS,
+  STALE_RIDE_TIMEOUT_MS,
+  TERMINAL_DISPLAY_MS,
+  TERMINAL_STATES,
+} from "../lib/constants";
 import { setActiveRide, setDriverPresence } from "../store/rideSlice";
 import type { ActiveRide, DriverPresence } from "../types";
 
 export function useFirebaseSync(enabled: boolean) {
   const dispatch = useAppDispatch();
+  const currentRide = useRef<ActiveRide | null>(null);
+
   useEffect(() => {
     if (!enabled) return;
 
@@ -35,9 +42,20 @@ export function useFirebaseSync(enabled: boolean) {
       dispatch(setDriverPresence(snap.val() as DriverPresence | null));
     });
 
+    const CleanupInterval = setInterval(() => {
+      const ride = currentRide.current;
+      if (ride && TERMINAL_STATES.includes(ride.status)) {
+        const age = Date.now() - ride.updatedAt;
+        if (age > TERMINAL_DISPLAY_MS) {
+          remove(ref(db, FIREBASE_PATHS.ACTIVE_RIDE));
+        }
+      }
+    }, 1000);
+
     return () => {
       off(rideRef);
       off(driverRef);
+      clearInterval(CleanupInterval);
     };
   }, [enabled, dispatch]);
 }

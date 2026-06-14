@@ -37,6 +37,13 @@ export const FARE_PER_KM = 60; // NPR per km
 export const SIM_DISTANCE = 3.2; // km (simulated)
 export const SIM_FARE = BASE_FARE + FARE_PER_KM * SIM_DISTANCE; // 292 NPR
 
+export const TERMINAL_STATES: RideStatus[] = [
+  "completed",
+  "cancelled",
+  "rejected",
+];
+export const TERMINAL_DISPLAY_MS = 4000;
+
 // Status display labels
 export const STATUS_LABELS: Record<RideStatus, string> = {
   idle: "Available",
