@@ -3,13 +3,15 @@ import { useAppSelector } from "../store";
 import { useRideActions } from "../hooks/useRideActions";
 import { Button } from "./ui/Button";
 import { StatusBadge } from "./ui/StatusBadge";
-import { DESTINATIONS } from "../lib/constants";
+import { DESTINATIONS, STALE_RIDE_TIMEOUT_MS } from "../lib/constants";
+import VisualTimer from "./VisualTimer";
 
 export function RiderPanel() {
   const activeRide = useAppSelector((s) => s.ride.activeRide);
   const status = activeRide?.status ?? "idle";
   const actions = useRideActions();
 
+  const staleTime = STALE_RIDE_TIMEOUT_MS / 1000;
   const [destIndex, setDestIndex] = useState(0);
   const [requesting, setRequesting] = useState(false);
   const [cancelling, setCancelling] = useState(false);
@@ -52,8 +54,7 @@ export function RiderPanel() {
             <select
               value={destIndex}
               onChange={(e) => setDestIndex(Number(e.target.value))}
-              className="w-full px-3 py-2.5 rounded-lg border border-slate-300 text-sm
-                         focus:outline-none focus:ring-2 focus:ring-sky-500"
+              className="w-full px-3 py-2.5 rounded-lg border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-sky-500"
             >
               {DESTINATIONS.map((d, i) => (
                 <option key={d.lat} value={i}>
@@ -79,13 +80,16 @@ export function RiderPanel() {
       {/* Requested status */}
       {status === "requested" && (
         <div className="flex flex-col gap-3">
-          <div className="bg-yellow-50 border border-yellow-200 rounded-xl p-4 text-center">
+          <div className="relative bg-yellow-50 border border-yellow-200 rounded-xl p-4 text-center">
             <div className="text-3xl mb-2 animate-bounce">🔍</div>
-            <p className="text-sm font-medium text-yellow-800">
+            <p className="text-sm font-medium text-yellow-800 animate-pulse">
               Looking for a driver...
             </p>
-            <p className="text-xs text-yellow-600 mt-1">
-              This may take a moment
+            <p className="text-xs text-yellow-600 mt-1 ">
+              Request will auto-expire in 2 mins.
+            </p>
+            <p className="absolute right-4 bottom-1">
+              <VisualTimer staleTime={staleTime} onTimeout={handleCancel} />
             </p>
           </div>
           <div className="text-sm text-slate-600 bg-slate-50 rounded-lg p-3">

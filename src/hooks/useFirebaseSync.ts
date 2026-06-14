@@ -2,11 +2,9 @@ import { useEffect } from "react";
 import { useAppDispatch } from "../store";
 import { off, onValue, ref, remove } from "firebase/database";
 import { db } from "../lib/firebase";
-import { FIREBASE_PATHS } from "../lib/constants";
+import { FIREBASE_PATHS, STALE_RIDE_TIMEOUT_MS } from "../lib/constants";
 import { setActiveRide, setDriverPresence } from "../store/rideSlice";
 import type { ActiveRide, DriverPresence } from "../types";
-
-const STALE_RIDE_TIMEOUT_MS = 2 * 60 * 1000;
 
 export function useFirebaseSync(enabled: boolean) {
   const dispatch = useAppDispatch();
