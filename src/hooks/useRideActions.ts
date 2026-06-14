@@ -11,7 +11,7 @@ import {
 } from "../lib/constants";
 import { onDisconnect, ref, remove, set, update } from "firebase/database";
 import { db } from "../lib/firebase";
-import { assertTransition } from "../store/statemachine";
+import { assertTransition } from "../lib/stateMachine";
 
 export function useRideActions() {
   const user = useAppSelector((s) => s.auth.user);
