@@ -62,7 +62,7 @@ export default function HistoryPage() {
                 </div>
                 <span
                   className={[
-                    "text-xs font-semibold px-2.5 py-1 rounded-full",
+                    "text-xs font-semibold px-2.5 py-1 rounded-full capitalize",
                     ride.status === "completed"
                       ? "bg-emerald-100 text-emerald-700"
                       : "bg-red-100 text-red-700",

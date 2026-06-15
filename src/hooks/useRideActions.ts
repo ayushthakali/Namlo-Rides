@@ -35,9 +35,13 @@ export function useRideActions() {
           requestedAt: new Date(ride.requestedAt).toISOString(),
           completedAt: new Date().toISOString(),
         });
+        await update(ref(db, FIREBASE_PATHS.ACTIVE_RIDE), {
+          status: finalStatus,
+        });
       } catch (error) {
         console.error("[saveAndClear] MockAPI save failed:", error);
       } finally {
+        await new Promise((res) => setTimeout(res, 2000));
         await remove(ref(db, FIREBASE_PATHS.ACTIVE_RIDE));
       }
     },
