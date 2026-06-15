@@ -1,25 +1,32 @@
 import { AlarmClock } from "lucide-react";
-import React, { useState, useEffect, useRef } from "react";
+import React, { useState, useEffect, useRef, useCallback } from "react";
 
 interface VisualTimerProps {
   staleTime: number;
+  requestedAt: number;
   onTimeout: () => void;
 }
 
 const VisualTimer: React.FC<VisualTimerProps> = ({
   staleTime,
   onTimeout,
+  requestedAt,
 }: VisualTimerProps) => {
-  const [displayCount, setDisplayCount] = useState(0);
-  const countRef = useRef(0);
+  const getElapsed = useCallback(
+    () => Math.floor((Date.now() - requestedAt) / 1000),
+    [requestedAt],
+  );
+
+  const [displayCount, setDisplayCount] = useState(() => getElapsed());
   const timerRef = useRef<null | ReturnType<typeof setInterval>>(null);
 
   useEffect(() => {
     timerRef.current = setInterval(() => {
-      countRef.current += 1;
-      setDisplayCount(countRef.current);
+      const currentElapsed = getElapsed();
+      setDisplayCount(currentElapsed);
 
-      if (countRef.current >= staleTime) {
+      if (currentElapsed >= staleTime) {
+        setDisplayCount(0);
         clearInterval(timerRef.current!);
         onTimeout();
       }
@@ -28,7 +35,7 @@ const VisualTimer: React.FC<VisualTimerProps> = ({
     return () => {
       if (timerRef.current) clearInterval(timerRef.current);
     };
-  }, [staleTime, onTimeout]);
+  }, [staleTime, onTimeout, getElapsed]);
 
   return (
     <p className="flex text-xs gap-0.5 text-slate-500">

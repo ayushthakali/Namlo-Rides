@@ -78,18 +78,22 @@ export function RiderPanel() {
       )}
 
       {/* Requested status */}
-      {status === "requested" && (
+      {activeRide && status === "requested" && (
         <div className="flex flex-col gap-3">
           <div className="relative bg-yellow-50 border border-yellow-200 rounded-xl p-4 text-center">
             <div className="text-3xl mb-2 animate-bounce">🔍</div>
             <p className="text-sm font-medium text-yellow-800 animate-pulse">
               Looking for a driver...
             </p>
-            <p className="text-xs text-yellow-600 mt-1 ">
+            <p className="text-xs text-yellow-600 mt-1 mb-2">
               Request will auto-expire in 2 mins.
             </p>
             <p className="absolute right-4 bottom-1">
-              <VisualTimer staleTime={staleTime} onTimeout={handleCancel} />
+              <VisualTimer
+                staleTime={staleTime}
+                onTimeout={handleCancel}
+                requestedAt={activeRide?.requestedAt}
+              />
             </p>
           </div>
           <div className="text-sm text-slate-600 bg-slate-50 rounded-lg p-3">
